@@ -1,1 +1,7 @@
-
+{
+  "mcpServers": {
+    "trading-statistics": {
+      "url": "REPLACE_WITH_READ_ONLY_CONNECTION_URL"
+    }
+  }
+}
