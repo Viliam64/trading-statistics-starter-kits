@@ -139,7 +139,7 @@ class StarterTests(unittest.TestCase):
         self.assertFalse(objects[-1].kwargs['memory'])
     def test_default_coach_never_calls_provider(self):
         argv = ['weekly_coach.py', '--server-url', 'https://example.com/mcp-readonly', '--strategy-id', 'chosen', '--year', '2026', '--week', '48']
-        with patch.object(sys, 'argv', argv), patch.object(coach, 'connect', return_value=FakeSession()), patch.object(coach, 'crew_comment') as model, patch('builtins.print'):
+        with patch.object(sys, 'argv', argv), patch.object(coach, 'connect_from_args', return_value=FakeSession()), patch.object(coach, 'crew_comment') as model, patch('builtins.print'):
             self.assertEqual(coach.main(), 0)
             model.assert_not_called()
 

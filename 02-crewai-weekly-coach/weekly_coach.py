@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'shared'))
-from session import connect, review_facts
+from session import add_oauth_arguments, connect_from_args, review_facts
 
 def crew_comment(facts, model):
     # Imports and provider calls happen only after the caller explicitly chooses --ai.
@@ -34,6 +34,7 @@ def main():
     p.add_argument('--week', type=int, required=True)
     p.add_argument('--ai', action='store_true', help='Opt in to sharing filtered facts with your model provider and paying its charges.')
     p.add_argument('--model', default='openai/gpt-4o-mini', help='An OpenAI model identifier starting with openai/.')
+    add_oauth_arguments(p)
     a = p.parse_args()
     try:
         if a.ai and (not a.model.startswith('openai/') or not os.environ.get('OPENAI_API_KEY')):
@@ -41,13 +42,13 @@ def main():
         # Disable optional framework tracing before its import; no application tokens enter the Crew.
         os.environ['OTEL_SDK_DISABLED'] = 'true'
         os.environ['CREWAI_TELEMETRY_DISABLED'] = 'true'
-        facts = review_facts(connect(a.server_url, a.strategy_id), a.strategy_id, a.year, a.week)
+        facts = review_facts(connect_from_args(a.server_url, a.strategy_id, a), a.strategy_id, a.year, a.week)
         print(json.dumps(facts, indent=2))
         if a.ai:
             print(crew_comment(facts, a.model))
         return 0
     except (ValueError, RuntimeError, KeyError, OSError, ImportError, KeyboardInterrupt):
-        print('Review failed or cancelled. Check setup, OAuth, Pro, week and provider configuration. Credentials are not saved.', file=sys.stderr)
+        print('Review failed or cancelled. Check setup, OAuth renewal, Pro, week and provider configuration. Tokens are never printed.', file=sys.stderr)
         return 1
 
 if __name__ == '__main__':

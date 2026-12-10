@@ -57,15 +57,26 @@ class Session:
         return value
 
 
-def connect(server_url, strategy_id):
+def add_oauth_arguments(parser):
+    return client.add_oauth_arguments(parser)
+
+
+def connect(server_url, strategy_id, remember=False, reauthorize=False, token_file=None, callback_port=client.DEFAULT_CALLBACK_PORT):
     server = client.https_url(server_url).rstrip('/')
     if not server.endswith('/mcp-readonly'):
         raise ValueError('Copy the read-only connection address, ending in /mcp-readonly; discovery cannot run tools.')
-    session = Session(server, client.authorize(server))
+    token = client.authorize(server, remember=remember, reauthorize=reauthorize,
+        token_file=token_file, callback_port=callback_port)
+    session = Session(server, token)
     strategies = session.start().get('strategies', [])
     if not any(s.get('id') == strategy_id for s in strategies):
         raise ValueError('Select exactly one strategy ID returned by your account.')
     return session
+
+
+def connect_from_args(server_url, strategy_id, args):
+    return connect(server_url, strategy_id, remember=args.remember, reauthorize=args.reauthorize,
+        token_file=args.token_file, callback_port=args.callback_port)
 
 
 def risk_flag(probability):
